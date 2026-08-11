@@ -1,6 +1,12 @@
 wqpipeline {
     agent any
-
+ environment {
+        AWS_REGION = 'us-east-1'
+        AWS_ACCOUNT = '835090871711'
+        ECR_REPO = 'jenkins-ecr-demo'
+        IMAGE_TAG = 'latest'
+        ECR_URI = "${AWS_ACCOUNT}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_REPO}:${IMAGE_TAG}"
+    }
 
     stages {
         stage('Checkout') {
