@@ -31,14 +31,14 @@ wqpipeline {
 
         stage('Push to ECR') {
             steps {
-                sh 'docker push 835090871711.dkr.ecr.us-east-1.amazonaws.com/jenkins-ecr-demo:latest
+                sh 'docker push 835090871711.dkr.ecr.us-east-1.amazonaws.com/jenkins-ecr-demo:latest'
             }
         }
     }
 
     post {
         success {
-            echo "Image pushed successfully: $ECR_URI"
+            echo "Image pushed successfully:"
         }
         failure {
             echo "Pipeline failed!"
