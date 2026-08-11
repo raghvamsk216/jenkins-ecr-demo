@@ -1,45 +1,37 @@
 wqpipeline {
     agent any
 
-    environment {
-        AWS_REGION   = 'ap-south-1'                  // your AWS region
-        AWS_ACCOUNT  = credentials('aws-account-id') // Jenkins credential for AWS account ID
-        ECR_REPO     = 'my-ecr-repo'                 // your ECR repository name
-        IMAGE_TAG    = 'latest'                      // image tag
-        ECR_URI      = "${AWS_ACCOUNT}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_REPO}:${IMAGE_TAG}"
-    }
 
     stages {
         stage('Checkout') {
             steps {
-                git branch: 'main', url: 'https://github.com/your-username/your-repo.git'
+               checkout scm
             }
         }
 
         stage('Login to ECR') {
             steps {
                 sh '''
-                aws ecr get-login-password --region $AWS_REGION \
-                  | docker login --username AWS --password-stdin ${AWS_ACCOUNT}.dkr.ecr.${AWS_REGION}.amazonaws.com
+                aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 835090871711.dkr.ecr.us-east-1.amazonaws.com
                 '''
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                sh 'docker build -t $ECR_REPO:$IMAGE_TAG .'
+                sh 'docker build -t jenkins-ecr-demo .'
             }
         }
 
         stage('Tag Docker Image') {
             steps {
-                sh 'docker tag $ECR_REPO:$IMAGE_TAG $ECR_URI'
+                sh 'docker tag jenkins-ecr-demo:latest 835090871711.dkr.ecr.us-east-1.amazonaws.com/jenkins-ecr-demo:latest'
             }
         }
 
         stage('Push to ECR') {
             steps {
-                sh 'docker push $ECR_URI'
+                sh 'docker push 835090871711.dkr.ecr.us-east-1.amazonaws.com/jenkins-ecr-demo:latest
             }
         }
     }
