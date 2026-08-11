@@ -1,6 +1,7 @@
-wqpipeline {
+pipeline {
     agent any
- environment {
+
+    environment {
         AWS_REGION = 'us-east-1'
         AWS_ACCOUNT = '835090871711'
         ECR_REPO = 'jenkins-ecr-demo'
@@ -11,40 +12,41 @@ wqpipeline {
     stages {
         stage('Checkout') {
             steps {
-               checkout scm
+                checkout scm
             }
         }
 
         stage('Login to ECR') {
             steps {
                 sh '''
-                aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 835090871711.dkr.ecr.us-east-1.amazonaws.com
+                aws ecr get-login-password --region $AWS_REGION \
+                  | docker login --username AWS --password-stdin ${AWS_ACCOUNT}.dkr.ecr.${AWS_REGION}.amazonaws.com
                 '''
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                sh 'docker build -t jenkins-ecr-demo .'
+                sh 'docker build -t $ECR_REPO:$IMAGE_TAG .'
             }
         }
 
         stage('Tag Docker Image') {
             steps {
-                sh 'docker tag jenkins-ecr-demo:latest 835090871711.dkr.ecr.us-east-1.amazonaws.com/jenkins-ecr-demo:latest'
+                sh 'docker tag $ECR_REPO:$IMAGE_TAG $ECR_URI'
             }
         }
 
         stage('Push to ECR') {
             steps {
-                sh 'docker push 835090871711.dkr.ecr.us-east-1.amazonaws.com/jenkins-ecr-demo:latest'
+                sh 'docker push $ECR_URI'
             }
         }
     }
 
     post {
         success {
-            echo "Image pushed successfully:"
+            echo "Image pushed successfully: $ECR_URI"
         }
         failure {
             echo "Pipeline failed!"
